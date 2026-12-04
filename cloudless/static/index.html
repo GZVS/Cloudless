@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101523">
+  <meta name="description" content="Cloudless is an on-device workspace for the Phi-4 model family.">
+  <title>Cloudless</title>
+  <link rel="icon" href="/static/cloudless.png" type="image/png">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <svg class="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.5-3A7.5 7.5 0 1 1 20 11.5Z"/></symbol>
+    <symbol id="i-model" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5m0-8h.01"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M8.5 9h7m-7 4h7m-7 4h4"/></symbol>
+    <symbol id="i-concept" viewBox="0 0 24 24"><path d="M12 3v3m7.1 1.1L17 9.2M4.9 7.1 7 9.2m3 8.3h4m-3 3h2m-5-8a4 4 0 1 1 8 0c0 2-1.6 2.8-2 4H10c-.4-1.2-2-2-2-4Z"/></symbol>
+    <symbol id="i-write" viewBox="0 0 24 24"><path d="m14 5 5 5M5 19l1.2-5L16 4.2a1.6 1.6 0 0 1 2.3 0l1.5 1.5a1.6 1.6 0 0 1 0 2.3L10 17.8 5 19Z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 10a7.5 7.5 0 0 0-13-3L4 10m0-5v5h5m-4.5 4a7.5 7.5 0 0 0 13 3l2.5-3m0 5v-5h-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15m-12 0 .7 12h7.6l.7-12m-5 3.5v5M9 7V4.5h6V7"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h1"/></symbol>
+    <symbol id="i-gh" viewBox="0 0 24 24"><path d="M9 19c-4 1.3-4-2-6-2.5m12 3v-3.1a2.8 2.8 0 0 0-.8-2.2c2.6-.3 5.3-1.3 5.3-5.8a4.5 4.5 0 0 0-1.2-3.1 4.2 4.2 0 0 0-.1-3.1s-1-.3-3.2 1.2a11 11 0 0 0-5.8 0C7 1.9 6 2.2 6 2.2a4.2 4.2 0 0 0-.1 3.1 4.5 4.5 0 0 0-1.2 3.1c0 4.5 2.7 5.5 5.3 5.8a2.8 2.8 0 0 0-.8 2.2v3.1"/></symbol>
+    <symbol id="i-in" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M8 11v5m0-8h.01M12 16v-5m0 2a2 2 0 0 1 4 0v3"/></symbol>
+  </svg>
+
+  <button class="scrim" id="scrim" type="button" aria-label="Close panel" hidden></button>
+
+  <aside class="sidebar" id="sidebar" aria-label="Conversations and navigation">
+    <div class="brand">
+      <img src="/static/cloudless.png" alt="" width="43" height="43">
+      <div><span class="brand-name">Cloudless</span><span class="brand-detail">Local Phi workspace</span></div>
+    </div>
+    <button class="new-chat" id="new-chat" type="button">
+      <svg class="icon"><use href="#i-plus"></use></svg> New chat
+    </button>
+    <div class="recent">
+      <h2>Conversations</h2>
+      <p class="history-empty" id="history-empty">Your chats will appear here.</p>
+      <ul class="chat-list" id="chat-list"></ul>
+    </div>
+    <nav class="side-footer" aria-label="App">
+      <button id="about-open" type="button"><svg class="icon"><use href="#i-info"></use></svg> About Cloudless</button>
+    </nav>
+  </aside>
+
+  <main class="workspace">
+    <header class="toolbar">
+      <div class="toolbar-group">
+        <button id="sidebar-toggle" class="icon-button mobile-nav" type="button" title="Conversations" aria-label="Conversations" aria-controls="sidebar" aria-expanded="false">
+          <img src="/static/cloudless.png" alt="" width="34" height="34">
+        </button>
+        <div class="model-picker">
+          <svg class="icon"><use href="#i-model"></use></svg>
+          <select id="model-select" aria-label="Active model"><option>Loading models…</option></select>
+          <svg class="icon chevron"><use href="#i-chevron"></use></svg>
+        </div>
+      </div>
+      <div class="toolbar-group">
+        <span class="connection" id="connection"><span class="dot"></span><span id="connection-label">Checking Ollama</span></span>
+        <button id="models-toggle" class="icon-button models-toggle" type="button" title="Model library" aria-label="Model library" aria-controls="library" aria-expanded="true">
+          <svg class="icon"><use href="#i-model"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="conversation" id="conversation" aria-label="Current conversation">
+      <div class="welcome" id="welcome">
+        <img class="welcome-mark" src="/static/cloudless.png" width="108" height="108" alt="">
+        <h1>What are we working on?</h1>
+        <p>Start a conversation with Phi on your device.</p>
+        <div class="starters" aria-label="Prompt ideas">
+          <button type="button" data-prompt="Summarize these meeting notes into decisions, action items, and open questions: "><svg class="icon"><use href="#i-note"></use></svg><span>Summarize notes</span></button>
+          <button type="button" data-prompt="Explain this concept in plain language and give a practical example: "><svg class="icon"><use href="#i-concept"></use></svg><span>Explain a concept</span></button>
+          <button type="button" data-prompt="Draft a clear, concise message from these points: "><svg class="icon"><use href="#i-write"></use></svg><span>Draft a message</span></button>
+        </div>
+      </div>
+      <div class="messages" id="messages" hidden></div>
+    </section>
+
+    <div class="composer-area">
+      <div class="feedback" id="feedback" role="status" hidden></div>
+      <form class="composer" id="composer">
+        <label class="sr-only" for="prompt">Your message</label>
+        <textarea id="prompt" name="prompt" rows="2" maxlength="16000" placeholder="Message Phi-4 Mini…" spellcheck="true"></textarea>
+        <div class="composer-actions">
+          <span id="keyboard-hint">Enter to send · Shift + Enter for a new line</span>
+          <button class="send-button" id="send" type="submit" disabled>Send</button>
+          <button class="stop-button" id="stop" type="button" hidden>Stop</button>
+        </div>
+      </form>
+      <div class="composer-footer" id="composer-footer">Conversations are saved on this device.</div>
+    </div>
+  </main>
+
+  <aside class="library" id="library" aria-labelledby="library-title">
+    <header class="library-header">
+      <div>
+        <h2 id="library-title">Model library</h2>
+        <p>Microsoft Phi-4 family</p>
+      </div>
+      <button id="library-refresh" class="icon-button" type="button" aria-label="Refresh model library" title="Refresh model library">
+        <svg class="icon"><use href="#i-refresh"></use></svg>
+      </button>
+    </header>
+    <div class="runtime" id="runtime">
+      <div class="runtime-heading"><span class="dot"></span><strong>Ollama</strong></div>
+      <p id="runtime-description">Checking the local runtime…</p>
+      <a class="runtime-link" href="https://ollama.com/download" target="_blank" rel="noopener noreferrer" id="runtime-link" hidden>Get Ollama</a>
+    </div>
+    <div class="model-list" id="model-list"></div>
+  </aside>
+
+  <dialog class="about" id="about" aria-labelledby="about-title">
+    <button class="icon-button dialog-close" id="about-close" type="button" title="Close About" aria-label="Close About">
+      <svg class="icon"><use href="#i-x"></use></svg>
+    </button>
+    <img src="/static/cloudless.png" alt="" width="77" height="77">
+    <h2 id="about-title">About Cloudless</h2>
+    <p>A local chat workspace for the Microsoft Phi-4 family.</p>
+    <div class="about-credit">
+      <span>Created by</span>
+      <strong>Georgios Zacharidis</strong>
+    </div>
+    <div class="profile-links">
+      <a href="https://github.com/GZVS" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-gh"></use></svg> GitHub</a>
+      <a href="https://www.linkedin.com/in/zacharidis/" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-in"></use></svg> LinkedIn</a>
+    </div>
+  </dialog>
+  <dialog class="confirm" id="delete-dialog" aria-labelledby="delete-title">
+    <h2 id="delete-title">Delete conversation?</h2>
+    <p>This removes the chat from this device.</p>
+    <div class="dialog-actions">
+      <button type="button" id="delete-cancel" autofocus>Cancel</button>
+      <button class="danger" type="button" id="delete-confirm">Delete</button>
+    </div>
+  </dialog>
+  <span class="sr-only" id="announcement" role="status"></span>
+</body>
+</html>
